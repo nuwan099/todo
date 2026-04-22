@@ -1,0 +1,90 @@
+# generated: 2026-04-19T12:00:00Z
+# last_updated: 2026-04-20T23:59:00Z
+# project: simple-demo-app-for-bmad
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: {project-root}/_bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: "2026-04-19T12:00:00Z"
+last_updated: "2026-04-21T12:00:00Z"
+project: simple-demo-app-for-bmad
+project_key: NOKEY
+tracking_system: file-system
+story_location: "{project-root}/_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: done
+  1-1-set-up-initial-project-from-starter-template-cobra-cobra-cli: done
+  1-2-toml-configuration-load-validation-and-unsafe-path-rejection: done
+  1-3-domain-task-model-and-on-disk-json-contract: done
+  1-4-json-task-store-with-atomic-save-and-schema-validation: done
+  1-5-exclusive-store-lock-and-documented-multi-instance-behavior: done
+  1-6-periodic-autosave-loop: done
+  1-7-recoverable-load-save-errors-without-silent-total-loss: done
+  epic-1-retrospective: optional
+
+  epic-2: done
+  2-1-add-command-creates-a-task-with-description-and-complete-by: done
+  2-2-add-output-shows-created-and-complete-by-for-the-new-task: done
+  epic-2-retrospective: optional
+
+  epic-3: done
+  3-1-default-list-shows-incomplete-tasks-only-using-shared-table-formatter-b-c: done
+  3-2-overdue-detection-and-non-color-only-status-emphasis: done
+  3-3-tty-vs-pipe-and-no-color-f-style-output-when-non-interactive: done
+  3-4-mark-task-done-by-id-with-clear-affordance-hint-in-list-output: done
+  3-5-terminal-width-aware-truncation: done
+  3-6-empty-default-list-state: done
+  epic-3-retrospective: optional
+
+  epic-4: done
+  4-1-completed-only-list-command: done
+  epic-4-retrospective: optional
+
+  epic-5: done
+  5-1-hierarchical-help-with-examples-and-file-locations: done
+  5-2-consistent-exit-codes-and-stream-routing-across-all-commands: done
+  5-3-powershell-tab-completion-for-subcommands-and-key-flags: done
+  5-4-destructive-bulk-operation-with-confirmation: done
+  5-5-mutation-feedback-consistency-pass: done
+  5-6-accessibility-and-no-color-verification-checklist: done
+  epic-5-retrospective: optional
+
+  epic-6: backlog
+  6-1-bubbletea-deps-and-no-op-tui-subcommand: backlog
+  6-2-read-only-tui-render-navigation-quit: backlog
+  6-3-filter-switching-i-c-o-a-reuse-visibility-layer: backlog
+  6-4-space-to-toggle-done-undone-autosave-runner: backlog
+  6-5-help-overlay-and-reload-from-disk: backlog
+  6-6-tty-guard-no-color-parity-windows-smoke: backlog
+  6-7-performance-verification-500-task-nfr-p1-p2: backlog
+  epic-6-retrospective: optional

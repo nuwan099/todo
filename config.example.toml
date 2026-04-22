@@ -1,0 +1,18 @@
+# Example configuration for the todo CLI.
+#
+# Install:
+#   1. Copy this file to your user config directory as config.toml, or
+#   2. Pass it explicitly: todo --config "C:\path\to\config.toml" <command>
+#
+# Default location on Windows: %AppData%\todo\config.toml
+# (Go's os.UserConfigDir() + \todo\config.toml)
+#
+# Requirements:
+# - [storage].path must be an absolute path to the JSON task file (no ".." segments).
+# - autosave_interval_seconds >= 0; use 0 to disable the periodic autosave timer in `watch`.
+
+autosave_interval_seconds = 5
+
+[storage]
+# Forward slashes are fine on Windows; escape backslashes if you use them: "C:\\Users\\..."
+path = "C:/MY FILES/DEVELOPMENT/boot-camp/store/tasks.json"

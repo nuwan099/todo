@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UX design directions — simple-demo-app-for-bmad (CLI)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --border: #30363d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1.5rem clamp(1rem, 4vw, 2rem);
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.75rem clamp(1rem, 4vw, 2rem);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--border);
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+    }
+    nav a:hover { background: rgba(88, 166, 255, 0.12); }
+    section {
+      padding: 1.5rem clamp(1rem, 4vw, 2rem);
+      max-width: 960px;
+    }
+    section h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    .note {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 0.75rem;
+    }
+    pre.screen {
+      margin: 0;
+      padding: 1rem;
+      background: #010409;
+      color: #c9d1d9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: pre;
+    }
+    .tag { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CLI output design directions</h1>
+    <p>Monospace mockups for default task list (incomplete only). Open in a browser to compare; product remains plain-text in the terminal.</p>
+  </header>
+  <nav>
+    <a href="#a">A — Minimal</a>
+    <a href="#b">B — Table + header</a>
+    <a href="#c">C — Status column</a>
+    <a href="#d">D — Dense</a>
+    <a href="#e">E — Narrative</a>
+    <a href="#f">F — Piped / NO_COLOR</a>
+  </nav>
+
+  <section id="a">
+    <p class="tag">Direction A</p>
+    <h2>Minimal one-line rows</h2>
+    <p class="note">Fastest scan; least structure. Risk: columns harder to align across variable-width terminals.</p>
+    <pre class="screen">$ todo list
+
+1  Buy milk                           created 2026-04-19 09:00  due 2026-04-19 12:00  [OVERDUE]
+2  Draft README section              created 2026-04-19 10:15  due 2026-04-20 09:00
+3  Call dentist                       created 2026-04-18 14:00  due 2026-04-19 08:00  [OVERDUE]</pre>
+  </section>
+
+  <section id="b">
+    <p class="tag">Direction B</p>
+    <h2>Table with header + separator</h2>
+    <p class="note">Strong hierarchy; matches git/gh muscle memory. Slightly taller default output.</p>
+    <pre class="screen">$ todo list
+
+  ID  STATUS     CREATED (local)      DUE (local)         SUMMARY
+  --  --------   -------------------  ------------------  --------------------------------
+   1  OVERDUE    2026-04-19 09:00     2026-04-19 12:00    Buy milk
+   2  OK         2026-04-19 10:15     2026-04-20 09:00    Draft README section
+   3  OVERDUE    2026-04-18 14:00     2026-04-19 08:00    Call dentist
+  ---</pre>
+  </section>
+
+  <section id="c">
+    <p class="tag">Direction C</p>
+    <h2>Status column + checkbox hint</h2>
+    <p class="note">Makes “checkbox-like” affordance visible; pairs text OVERDUE with optional [ ] / [x] later.</p>
+    <pre class="screen">$ todo list
+
+[ ]  1  OVERDUE   2026-04-19 09:00 → 2026-04-19 12:00   Buy milk
+[ ]  2  OPEN      2026-04-19 10:15 → 2026-04-20 09:00   Draft README section
+[ ]  3  OVERDUE   2026-04-18 14:00 → 2026-04-19 08:00   Call dentist
+
+hint: todo done &lt;id&gt;   (example — names TBD)</pre>
+  </section>
+
+  <section id="d">
+    <p class="tag">Direction D</p>
+    <h2>Dense 80-column safe</h2>
+    <p class="note">Truncates summary early; for narrow shells or split panes.</p>
+    <pre class="screen">$ todo list
+
+ID ST   CREATED      DUE          TITLE
+-- --   ----------   ----------   ------------------------------
+1  OD!  04-19 09:00  04-19 12:00  Buy milk
+2  ..   04-19 10:15  04-20 09:00  Draft README section
+3  OD!  04-18 14:00  04-19 08:00  Call dentist
+
+ST: OD!=OVERDUE  ..=not yet due</pre>
+  </section>
+
+  <section id="e">
+    <p class="tag">Direction E</p>
+    <h2>Narrative blocks (less tabular)</h2>
+    <p class="note">Readable for few tasks; does not scale as well to 50+ rows.</p>
+    <pre class="screen">$ todo list
+
+(1) Buy milk
+    created: 2026-04-19 09:00   due: 2026-04-19 12:00   state: OPEN   attention: OVERDUE
+
+(2) Draft README section
+    created: 2026-04-19 10:15   due: 2026-04-20 09:00   state: OPEN   attention: OK
+
+(3) Call dentist
+    created: 2026-04-18 14:00   due: 2026-04-19 08:00   state: OPEN   attention: OVERDUE</pre>
+  </section>
+
+  <section id="f">
+    <p class="tag">Direction F</p>
+    <h2>Piped / NO_COLOR posture</h2>
+    <p class="note">Same semantics, no ANSI; suitable for logs and scripts.</p>
+    <pre class="screen">$ todo list | findstr OVERDUE
+
+1	OVERDUE	2026-04-19T09:00	2026-04-19T12:00	Buy milk
+3	OVERDUE	2026-04-18T14:00	2026-04-19T08:00	Call dentist</pre>
+  </section>
+
+  <section>
+    <h2>How to use this</h2>
+    <p class="note">Pick a default list layout for MVP (B or C recommended for scan + clarity). Keep one formatter in code so help text and output vocabulary stay aligned. F is a variant for machine-friendly columns when not a TTY.</p>
+  </section>
+</body>
+</html>

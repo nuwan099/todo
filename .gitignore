@@ -1,0 +1,9 @@
+/todo.exe
+*.exe
+*.test
+*.out
+/vendor/
+.idea/
+.vscode/
+*.swp
+*~
