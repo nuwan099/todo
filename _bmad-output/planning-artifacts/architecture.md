@@ -659,3 +659,146 @@ Space-to-toggle (FR28) calls the domain layer (`domain.Complete` or `domain.Unco
 5. **Autosave is the saver:** `autosave.Runner` is the only path that calls `store.Save` during a TUI session.
 6. **Cobra commands keep working:** Existing `cmd/*_test.go` must pass after Epic 6; `cmd/tui.go` is additive only.
 
+---
+
+## Architecture Delta — Epics 7 & 8: Web Interface (Phase 3) — 2026-05-01
+
+This section extends the base architecture for `cmd/serve.go`, `internal/api/`, and the `web/` React frontend. All base architecture decisions (domain purity, store-only I/O, stdout/stderr contract for CLI commands) continue unchanged. The Epic 6 TUI delta also continues to apply. The web surface adds the following.
+
+### New dependency set
+
+| Package | Role |
+|---|---|
+| `github.com/go-chi/chi/v5` | HTTP router — clean `{id}` path parameter extraction and middleware chaining |
+| `embed` (stdlib) | Embed compiled React build into the Go binary for production serving |
+| React 18 + TypeScript | SPA framework (frontend only) |
+| Vite | Frontend build tool + dev server with `/api` proxy |
+| TailwindCSS (optional) | Utility-first CSS — scaffolded in Story 8.1; can be removed if preferred |
+
+Add chi via `go get github.com/go-chi/chi/v5` during Story 7.1.
+
+### New packages and files
+
+```text
+cmd/
+  serve.go                  # Cobra RunE: parse config → build chi router → http.ListenAndServe
+
+internal/
+  api/
+    tasks.go                # HTTP handlers: GET/POST /api/tasks, PATCH /api/tasks/{id}/complete,
+                            #   PATCH /api/tasks/{id}/uncomplete, DELETE /api/tasks/{id},
+                            #   DELETE /api/tasks (purge)
+    tasks_test.go           # Unit tests via httptest.NewRecorder — no real server needed
+    middleware.go           # JSON content-type header; request logging (optional)
+
+web/                        # React + Vite SPA (gitignore web/node_modules and web/dist)
+  src/
+    App.tsx
+    components/
+      TaskList.tsx
+      TaskRow.tsx
+      AddTaskForm.tsx
+      FilterTabs.tsx
+    api/
+      client.ts             # Typed fetch wrappers for all REST endpoints
+  public/
+  index.html
+  package.json
+  package-lock.json
+  vite.config.ts            # Dev proxy: /api → http://localhost:8080
+  tsconfig.json
+  tsconfig.node.json
+```
+
+### REST API surface
+
+| Method | Path | Action | Success |
+|---|---|---|---|
+| `GET` | `/api/tasks` | List tasks; optional `?filter=all\|incomplete\|completed\|overdue` | `200` + JSON array |
+| `POST` | `/api/tasks` | Create task (`description`, `complete_by`) | `201` + task JSON |
+| `PATCH` | `/api/tasks/{id}/complete` | Mark task done via `domain.Complete` | `200` + updated task |
+| `PATCH` | `/api/tasks/{id}/uncomplete` | Mark task incomplete via `domain.Uncomplete` | `200` + updated task |
+| `DELETE` | `/api/tasks/{id}` | Delete one task via `domain.Delete` | `204` |
+| `DELETE` | `/api/tasks` | Purge all; requires `{"confirm":"purge-all"}` body | `204` |
+| `GET` | `/health` | Liveness check | `200 {"status":"ok"}` |
+
+All error responses: `{"error": "<message>"}` with appropriate 4xx/5xx status.
+
+### Task JSON response shape
+
+```json
+{
+  "id": "abc123",
+  "description": "Write tests",
+  "created_at": "2026-05-01T17:00:00+05:30",
+  "complete_by": "2026-05-02T17:00:00+05:30",
+  "is_completed": false,
+  "is_overdue": true
+}
+```
+
+Times serialized in IST (RFC 3339), matching the CLI and on-disk format. `is_overdue` is computed server-side via `domain.IsOverdue(t, time.Now())` and included in the response so the frontend does not need to re-implement the overdue rule.
+
+### Request lifecycle (per-request lock pattern)
+
+Each handler performs a synchronous load → mutate → save cycle, identical to CLI `RunE` functions:
+
+```
+handler:
+  1. store.Load(storePath)           ← shared advisory lock for read
+  2. domain.Mutate(tasks, ...)       ← pure; no I/O
+  3. store.Save(storePath, tasks)    ← exclusive advisory lock for write
+  4. json.Marshal(result) → response
+```
+
+`gofrs/flock` serialises concurrent requests naturally — a second request blocks on lock acquisition until the first save completes. Safe and correct for single-user localhost use. The autosave runner is **not** used in the server path.
+
+### Development setup (two processes)
+
+```
+Terminal 1:  go run . serve          # Go API on :8080
+Terminal 2:  cd web && npm run dev   # Vite SPA on :5173 (proxies /api → :8080)
+```
+
+The Vite proxy in `vite.config.ts` forwards all `/api/*` requests to the Go server on the same network interface, so the browser sees a single origin — no CORS configuration is needed in the Go server during development.
+
+### Production build (single binary)
+
+```go
+// cmd/serve.go
+//go:embed all:web/dist
+var webFS embed.FS
+```
+
+Build sequence:
+
+```powershell
+cd web; npm run build; cd ..   # produces web/dist/
+go build -o todo.exe .         # embeds web/dist into the binary
+```
+
+A `Makefile` or `build.ps1` helper script documents and automates this two-step sequence (Story 7.7).
+
+### Port and host configuration
+
+`todo serve` listens on `127.0.0.1:8080` by default.
+
+TOML config keys (additive to existing config schema):
+
+```toml
+[server]
+port = 8080        # default
+host = "127.0.0.1" # default; change to "0.0.0.0" for LAN access (see NFR-S4)
+```
+
+CLI flag `--port` overrides `server.port` for the session.
+
+### Architectural constraints (non-negotiable)
+
+1. **Domain purity preserved:** No `fmt.Print`, no `os` I/O in `internal/domain/`. HTTP handlers call domain functions exactly as CLI command handlers do — they are just different callers of the same pure layer.
+2. **Single store, single file:** Both CLI commands and the server operate on the same JSON file; `gofrs/flock` prevents corruption.
+3. **IST everywhere:** API responses serialise times in IST (RFC 3339) matching the CLI and the JSON store.
+4. **No auth in Phase 3:** Localhost-only default (NFR-S4) makes auth unnecessary for this scope.
+5. **React build must exist before `go build`:** `web/dist` is required at compile time for `//go:embed`. The build script enforces the correct order.
+6. **`is_overdue` computed server-side:** Handlers call `domain.IsOverdue(t, time.Now())` and include the result in the response; the frontend uses it directly.
+

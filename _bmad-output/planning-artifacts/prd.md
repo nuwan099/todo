@@ -19,6 +19,15 @@ stepsCompleted:
 inputDocuments:
 - _bmad-output/project-context.md
 workflowType: prd
+lastEdited: 2026-05-01
+editHistory:
+  - date: 2026-05-01
+    changes: >
+      Phase 3 Web Interface additions (sprint-change-proposal-2026-05-01.md §3A):
+      updated Project Classification (project type); added Phase 3 sentence to
+      Executive Summary; added Phase 3 bullet to Growth Features; amended NFR-S1
+      to carve out todo serve; added NFR-S4 (server locality); added FR32-FR38
+      (Web Interface subsection).
 briefCount: 0
 researchCount: 0
 brainstormingCount: 0
@@ -65,14 +74,14 @@ The app **persists** the task list to **file-based storage**, **saves periodical
 
 ### What Makes This Special
 
-**Honest purpose:** the differentiator is not market novelty—it is **learning Go and CLI product development** with **speed and simplicity** as the main constraint. **What still has to feel “real”** is the **behavioral contract**: **deadline-carrying tasks**, **automatic overdue surfacing** (including **dedicated overdue-only** and **color + text** emphasis), **frictionless completion** and **single-task deletion**, **flexible list views** (all tasks by default; **filtered** incomplete / completed / overdue on demand), **IST-grounded times** for this build, and **durable persistence with periodic saves** plus **clear success/error feedback**—so the exercise produces software you can **actually trust for your own list**, not a throwaway demo. A **Phase 2** interactive **TUI mode** (`todo tui`) adds a full-screen keyboard-driven view alongside the non-interactive subcommands, built on `charmbracelet/bubbletea`; the non-interactive commands remain the primary interface and are unchanged.
+**Honest purpose:** the differentiator is not market novelty—it is **learning Go and CLI product development** with **speed and simplicity** as the main constraint. **What still has to feel “real”** is the **behavioral contract**: **deadline-carrying tasks**, **automatic overdue surfacing** (including **dedicated overdue-only** and **color + text** emphasis), **frictionless completion** and **single-task deletion**, **flexible list views** (all tasks by default; **filtered** incomplete / completed / overdue on demand), **IST-grounded times** for this build, and **durable persistence with periodic saves** plus **clear success/error feedback**—so the exercise produces software you can **actually trust for your own list**, not a throwaway demo. A **Phase 2** interactive **TUI mode** (`todo tui`) adds a full-screen keyboard-driven view alongside the non-interactive subcommands, built on `charmbracelet/bubbletea`; the non-interactive commands remain the primary interface and are unchanged. A **Phase 3** web interface (`todo serve`) exposes a REST API on localhost and serves a **React** single-page application, providing a browser-based GUI that reuses all existing domain and persistence logic; the CLI commands and TUI remain fully functional alongside the server.
 
 ## Project Classification
 
 
 | Dimension           | Classification                                                                                                                                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Project type**    | **CLI application** — local-first, single-process; Windows terminal I/O per `project-context`.                                                                                                                     |
+| **Project type**    | **CLI application + Web application** — local-first; Windows CLI (Phases 1–2) plus a `todo serve` HTTP API with React web UI (Phase 3). Single-machine, no remote sync in v1.                                      |
 | **Domain**          | **Personal productivity** (general-purpose task tracking).                                                                                                                                                         |
 | **Complexity**      | **Low** regulatory and market complexity; **operational** attention to **data integrity**, **unambiguous lifecycle**, **list filters** (all / incomplete / completed / overdue), and **safe destructive actions**. |
 | **Project context** | **Greenfield** product definition with **fixed implementation constraints** (Go, Windows CLI, file-based storage).                                                                                                 |
@@ -127,7 +136,8 @@ The app **persists** the task list to **file-based storage**, **saves periodical
 ### Growth Features (Post-MVP)
 
 - **Phase 2 — Interactive TUI mode:** `todo tui` subcommand providing a full-screen scrollable task list with arrow-key navigation, space-to-toggle completion (including un-complete), filter switching, and clean-exit flush — built on `charmbracelet/bubbletea` + `bubbles` + `lipgloss`. Reuses existing domain, store, lock, and autosave surfaces. Defined in Epic 6.
-- **Further post-Phase-2 work:** Not specified. Scope is Phase 2 until you explicitly add follow-on goals.
+- **Phase 3 — Web Interface:** `todo serve` subcommand starts a localhost HTTP server exposing a REST API (`/api/tasks`). A React + Vite single-page application is embedded in the binary and served from the root path, providing a browser GUI for viewing, creating, completing, and deleting tasks. Reuses all existing `internal/domain/`, `internal/store/`, and `internal/config/` packages. Defined in Epics 7 and 8.
+- **Further post-Phase-3 work:** Not specified. Scope is Phase 3 until you explicitly add follow-on goals.
 
 ### Vision (Future)
 
@@ -333,6 +343,16 @@ This product is a **Windows CLI** application (`cli_tool`): **mostly interactive
 - **FR30:** Inside the TUI, the user can reload the task list from disk (`r`) and toggle a help overlay (`?`) listing key bindings; quit with `q` or `Esc` flushes any pending autosave and releases the store lock before exit.
 - **FR31:** If `todo tui` is invoked when stdout is not a TTY, the process exits non-zero with a clear message on stderr explaining that TUI mode requires an interactive terminal.
 
+### Web Interface (Phase 3)
+
+- **FR32:** The user can start a local HTTP server with `todo serve`; navigating to `http://localhost:{port}` in a browser loads the React web UI.
+- **FR33:** In the web UI, the user can view the task list, including STATUS (OPEN / OVERDUE / DONE), description, created time, and complete-by time for each task.
+- **FR34:** In the web UI, the user can filter the task list to: all tasks, incomplete only, completed only, and overdue incomplete only — matching the semantics of the CLI `list` filter flags.
+- **FR35:** In the web UI, the user can create a new task by providing a description and complete-by time.
+- **FR36:** In the web UI, the user can mark an incomplete task as complete, and a completed task as incomplete (toggle), matching the TUI's bidirectional toggle behaviour.
+- **FR37:** In the web UI, the user can delete a single task. A confirmation step is required before deletion takes effect.
+- **FR38:** Overdue incomplete tasks are visually distinct in the web UI via a text label (OVERDUE), consistent with the non-color-only principle of **NFR-A2**.
+
 ## Non-Functional Requirements
 
 ### Performance
@@ -343,9 +363,10 @@ This product is a **Windows CLI** application (`cli_tool`): **mostly interactive
 
 ### Security
 
-- **NFR-S1 (local-only v1):** The product **does not** open **network listeners** or **send task content** over the network as part of **MVP** scope unless explicitly added later.
+- **NFR-S1 (local-only v1):** The product **does not** open **network listeners** in its CLI commands or **send task content** over the network. The exception is `todo serve` (Phase 3), which intentionally opens an HTTP listener on **localhost only** by default; external-facing binding requires explicit user configuration (see **NFR-S4**).
 - **NFR-S2 (path safety):** Configuration and file paths are **validated** so the task store cannot be written via **obvious path traversal** or **unexpected drive roots** relative to the configured location (exact rules documented with the implementation).
 - **NFR-S3 (secrets):** The product **does not require** storing **passwords or API keys** for **v1**; if optional future auth were added, it would be a **new** requirement.
+- **NFR-S4 (server locality):** `todo serve` binds to `127.0.0.1` (localhost) by default. Binding to `0.0.0.0` or a non-loopback interface requires explicit configuration via the `server.host` TOML config key. No authentication is required for the localhost-only default, consistent with the single-user, single-machine model.
 
 ### Scalability
 

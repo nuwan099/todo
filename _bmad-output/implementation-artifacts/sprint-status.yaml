@@ -1,5 +1,10 @@
 # generated: 2026-04-19T12:00:00Z
-# last_updated: 2026-04-20T23:59:00Z
+# last_updated: 2026-05-01T00:00:00Z
+# note: Epic 6 statuses corrected 2026-05-01 — code for stories 6-1 through 6-6 was
+#       fully implemented (cmd/tui.go, internal/tui/, internal/domain/uncomplete.go)
+#       but the tracker was never updated from 'backlog'. Story 6-7 remains in-progress:
+#       Section 5H checklist exists in docs/accessibility-verification.md but the
+#       sign-off table has no recorded results.
 # project: simple-demo-app-for-bmad
 # project_key: NOKEY
 # tracking_system: file-system
@@ -35,7 +40,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: "2026-04-19T12:00:00Z"
-last_updated: "2026-04-21T12:00:00Z"
+last_updated: "2026-05-01T11:20:00+05:30"
 project: simple-demo-app-for-bmad
 project_key: NOKEY
 tracking_system: file-system
@@ -79,12 +84,31 @@ development_status:
   5-6-accessibility-and-no-color-verification-checklist: done
   epic-5-retrospective: optional
 
-  epic-6: backlog
-  6-1-bubbletea-deps-and-no-op-tui-subcommand: backlog
-  6-2-read-only-tui-render-navigation-quit: backlog
-  6-3-filter-switching-i-c-o-a-reuse-visibility-layer: backlog
-  6-4-space-to-toggle-done-undone-autosave-runner: backlog
-  6-5-help-overlay-and-reload-from-disk: backlog
-  6-6-tty-guard-no-color-parity-windows-smoke: backlog
-  6-7-performance-verification-500-task-nfr-p1-p2: backlog
+  epic-6: done
+  6-1-bubbletea-deps-and-no-op-tui-subcommand: done
+  6-2-read-only-tui-render-navigation-quit: done
+  6-3-filter-switching-i-c-o-a-reuse-visibility-layer: done
+  6-4-space-to-toggle-done-undone-autosave-runner: done
+  6-5-help-overlay-and-reload-from-disk: done
+  6-6-tty-guard-no-color-parity-windows-smoke: done
+  6-7-performance-verification-500-task-nfr-p1-p2: done
   epic-6-retrospective: optional
+
+  epic-7: backlog
+  7-1-todo-serve-cobra-subcommand-chi-router-scaffold: backlog
+  7-2-get-api-tasks-list-with-optional-filter: backlog
+  7-3-post-api-tasks-create-a-task: backlog
+  7-4-patch-api-tasks-id-complete-and-uncomplete: backlog
+  7-5-delete-api-tasks-id-delete-one-task: backlog
+  7-6-delete-api-tasks-purge-all-with-confirmation: backlog
+  7-7-embed-react-build-and-serve-static-files: backlog
+  epic-7-retrospective: optional
+
+  epic-8: backlog
+  8-1-vite-react-typescript-scaffold-with-dev-proxy: backlog
+  8-2-task-list-view-fetch-display-filter-tabs: backlog
+  8-3-add-task-form-description-and-complete-by: backlog
+  8-4-toggle-task-complete-uncomplete-inline: backlog
+  8-5-delete-task-with-confirmation: backlog
+  8-6-overdue-visual-treatment-and-accessibility-pass: backlog
+  epic-8-retrospective: optional

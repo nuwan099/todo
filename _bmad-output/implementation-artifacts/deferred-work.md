@@ -3,9 +3,9 @@
 ## Deferred from: code review of 5-3-powershell-tab-completion-for-subcommands-and-key-flags.md (2026-04-21)
 
 - **Binary/command-name skew vs `Register-ArgumentCompleter` target** — Cobra generates completion registered under the name `todo`; renaming the binary or PATH shadowing silently breaks tab completion. Inherent Cobra PowerShell completion behavior; revisit if a story addresses binary aliasing or renamed distribution artifacts.
-- **`shellCompleteLines` parser tightly coupled to Cobra's `:` directive line format** — the helper stops collecting at the first `:` prefix line per Cobra's protocol; a breaking Cobra protocol change would silently truncate completions. Acceptable dependency on Cobra internals; revisit only if Cobra changes its completion wire format.
-- **`resetAddCmdForTest` called unconditionally in `shellCompleteLines` for non-add tests** — `shellCompleteLines` couples all completion tests to add command reset logic; if `resetAddCmdForTest` ever has side effects, unrelated tests break. Pre-existing test helper pattern; revisit in a future test-hygiene pass.
-- **`TestCompletion_BuiltinRootSubcommands` asymmetric coverage** — the test asserts known subcommands are present but does not fail when new subcommands are added without being listed; the invariant is one-directional. Acceptable for current scope; expand to a bidirectional check in a future test-quality pass.
+- `**shellCompleteLines` parser tightly coupled to Cobra's `:` directive line format** — the helper stops collecting at the first `:` prefix line per Cobra's protocol; a breaking Cobra protocol change would silently truncate completions. Acceptable dependency on Cobra internals; revisit only if Cobra changes its completion wire format.
+- `**resetAddCmdForTest` called unconditionally in `shellCompleteLines` for non-add tests** — `shellCompleteLines` couples all completion tests to add command reset logic; if `resetAddCmdForTest` ever has side effects, unrelated tests break. Pre-existing test helper pattern; revisit in a future test-hygiene pass.
+- `**TestCompletion_BuiltinRootSubcommands` asymmetric coverage** — the test asserts known subcommands are present but does not fail when new subcommands are added without being listed; the invariant is one-directional. Acceptable for current scope; expand to a bidirectional check in a future test-quality pass.
 
 ## Deferred from: code review of 5-5-mutation-feedback-consistency-pass.md (2026-04-21)
 
@@ -15,10 +15,14 @@
 
 Items raised during BMAD code reviews and explicitly deferred (pre-existing, out-of-scope, or accepted risk for the current story). Pull these into a future story when they become in scope.
 
+## Deferred from: multi-goal split decision (2026-05-01)
+
+- **Epic 8: React Web UI** — Vite + React + TypeScript SPA in `web/` (Stories 8.1–8.6). Deferred until Epic 7 REST API is complete and stable. Prerequisite: Story 7.1 must be done before 8.1; Stories 7.2–7.6 before 8.2–8.6.
+
 ## Deferred from: code review of 5-1-hierarchical-help-with-examples-and-file-locations.md (2026-04-21)
 
-- **`list.go` Long uses "third column" instead of column name `[ ]`** (`cmd/list.go:22`) — AC #2 asks vocabulary to match on-screen labels; `[ ]` appears in the affordance clause later in the same Long text so AC #2 is satisfied, but the column-list description could be improved for clarity. Revisit in a future help-polish pass.
-- **`version.go` Long hedge "when supported by the CLI framework"** (`cmd/version.go:13`) — Cobra unconditionally adds `--version` when `rootCmd.Version` is set; the hedge is technically true but unnecessary. Simplify to "also available via `todo --version`" in a future polish pass.
+- `**list.go` Long uses "third column" instead of column name `[ ]`** (`cmd/list.go:22`) — AC #2 asks vocabulary to match on-screen labels; `[ ]` appears in the affordance clause later in the same Long text so AC #2 is satisfied, but the column-list description could be improved for clarity. Revisit in a future help-polish pass.
+- `**version.go` Long hedge "when supported by the CLI framework"** (`cmd/version.go:13`) — Cobra unconditionally adds `--version` when `rootCmd.Version` is set; the hedge is technically true but unnecessary. Simplify to "also available via `todo --version`" in a future polish pass.
 
 ## Deferred from: code review of 3-5-terminal-width-aware-truncation.md (2026-04-20)
 
@@ -41,7 +45,7 @@ Items raised during BMAD code reviews and explicitly deferred (pre-existing, out
 ## Deferred from: code review of 1-7-recoverable-load-save-errors-without-silent-total-loss.md (2026-04-20)
 
 - `internal/autosave/runner.go` formats its own stderr lines via the injected `ErrorLogger` instead of routing through `cmd/storeerr.go formatStoreSaveError`, so the "single source of truth" wording in the cmd helper is bypassed for tick/flush diagnostics. Architectural — foreshadowed in Story 5.5 (mutation feedback consistency pass); revisit then.
-- Autosave concurrency tests (`TestRunner_RecoverableLockContention_KeepsDirtyAndLogs`, `TestRunner_FlushOnCancel_`*, `TestRunner_IntervalZero_*`) rely on fixed `time.Sleep(50ms..120ms)` to assume runner state has stabilized before assertion. Tests pass today; replace with a deterministic test hook if flakiness becomes observable on CI.
+- Autosave concurrency tests (`TestRunner_RecoverableLockContention_KeepsDirtyAndLogs`, `TestRunner_FlushOnCancel_`*, `TestRunner_IntervalZero_`*) rely on fixed `time.Sleep(50ms..120ms)` to assume runner state has stabilized before assertion. Tests pass today; replace with a deterministic test hook if flakiness becomes observable on CI.
 - `cmd/watch.go` constructs `time.Duration(cfg.AutosaveIntervalSeconds) * time.Second` without bounds checking. Out-of-scope: Story 1.2 owns config validation. Add a defensive clamp at the watch boundary only if a future story relaxes the validator.
 - `internal/autosave/runner.go flushOnShutdown` blocks on `store.Save` until completion; `store.Save` is not context-aware. Architecture explicitly scopes save atomicity over context-awareness; revisit if a real shutdown-latency complaint surfaces (NFR-P2 target <500ms should hold).
 - `internal/store/json_store.go Save` discards the error from the `os.Remove(tmpPath)` cleanup path with `_`. Pre-existing from Story 1.4. Cleanup failure is rare and not user-visible; revisit if temp-file accumulation is reported.
