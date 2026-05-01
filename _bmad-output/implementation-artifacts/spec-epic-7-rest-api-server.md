@@ -1,14 +1,14 @@
 ---
-title: 'Epic 7: REST API Server — todo serve'
+
+## title: 'Epic 7: REST API Server — todo serve'
+
 type: 'feature'
 created: '2026-05-01'
 status: 'done'
 baseline_commit: '21fc327fa8ca3b928afb6e66c09d048fd1826dd0'
 context:
-  - '_bmad-output/implementation-artifacts/epic-7-context.md'
----
 
-<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+- '_bmad-output/implementation-artifacts/epic-7-context.md'
 
 ## Intent
 
@@ -19,6 +19,7 @@ context:
 ## Boundaries & Constraints
 
 **Always:**
+
 - Reuse existing `internal/domain`, `internal/store`, `internal/config`, `internal/timezone` packages unchanged.
 - Per-request lock pattern: `store.Load → domain.Mutate → store.Save` per handler call (same as CLI `RunE`).
 - All API times in IST (RFC 3339); `is_overdue` computed server-side via `domain.IsOverdue(t, time.Now())`.
@@ -30,6 +31,7 @@ context:
 **Ask First:** Changing the default listen address away from localhost.
 
 **Never:**
+
 - Authentication, rate limiting, or CORS headers (out of scope for localhost v1).
 - Autosave runner in the server path (TUI-only concern from Epic 6).
 - Duplicating visibility or overdue logic in handlers (delegate to `internal/domain/visibility.go`).
@@ -37,19 +39,19 @@ context:
 
 ## I/O & Edge-Case Matrix
 
-| Scenario | Input / State | Expected Output / Behavior | Error Handling |
-|----------|--------------|---------------------------|----------------|
-| Health check | `GET /health` | `200 {"status":"ok"}` | N/A |
-| List all tasks | `GET /api/tasks` (store populated) | `200` JSON array; each task includes `is_overdue` | `500 {"error":"..."}` on store load failure |
-| List with filter | `GET /api/tasks?filter=incomplete` | `200` only incomplete tasks (delegates to `domain.IncompleteTasks`) | `400` on unknown filter value |
-| Create task | `POST /api/tasks` valid body | `201` with new task JSON | `400` on empty description or missing/zero `complete_by` |
-| Toggle complete | `PATCH /api/tasks/{id}/complete` on incomplete task | `200` with updated task (`is_completed=true`) | `404` if id not found |
-| Toggle uncomplete | `PATCH /api/tasks/{id}/uncomplete` on completed task | `200` with updated task (`is_completed=false`) | `404` if id not found |
-| Delete one | `DELETE /api/tasks/{id}` on known id | `204 No Content` | `404` if id not found |
-| Purge confirmed | `DELETE /api/tasks` body `{"confirm":"purge-all"}` | `204 No Content`; store saved with empty tasks | `400` if confirm missing or wrong |
-| Serve static | `GET /` with embedded `web/dist/index.html` | `200` serves placeholder HTML | N/A |
 
-</frozen-after-approval>
+| Scenario          | Input / State                                        | Expected Output / Behavior                                          | Error Handling                                           |
+| ----------------- | ---------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------- |
+| Health check      | `GET /health`                                        | `200 {"status":"ok"}`                                               | N/A                                                      |
+| List all tasks    | `GET /api/tasks` (store populated)                   | `200` JSON array; each task includes `is_overdue`                   | `500 {"error":"..."}` on store load failure              |
+| List with filter  | `GET /api/tasks?filter=incomplete`                   | `200` only incomplete tasks (delegates to `domain.IncompleteTasks`) | `400` on unknown filter value                            |
+| Create task       | `POST /api/tasks` valid body                         | `201` with new task JSON                                            | `400` on empty description or missing/zero `complete_by` |
+| Toggle complete   | `PATCH /api/tasks/{id}/complete` on incomplete task  | `200` with updated task (`is_completed=true`)                       | `404` if id not found                                    |
+| Toggle uncomplete | `PATCH /api/tasks/{id}/uncomplete` on completed task | `200` with updated task (`is_completed=false`)                      | `404` if id not found                                    |
+| Delete one        | `DELETE /api/tasks/{id}` on known id                 | `204 No Content`                                                    | `404` if id not found                                    |
+| Purge confirmed   | `DELETE /api/tasks` body `{"confirm":"purge-all"}`   | `204 No Content`; store saved with empty tasks                      | `400` if confirm missing or wrong                        |
+| Serve static      | `GET /` with embedded `web/dist/index.html`          | `200` serves placeholder HTML                                       | N/A                                                      |
+
 
 ## Code Map
 
@@ -67,36 +69,45 @@ context:
 **Execution:**
 
 Story 7.1 — Scaffold:
-- [x] `internal/config/config.go` -- add `Server struct { Port int; Host string }` with mapstructure tags; add to `Config`; update `Validate` (port 1–65535) -- new config keys for server
-- [x] `cmd/serve.go` -- new file: parse config, build `chi.NewRouter()`, mount JSON middleware, `GET /health`, log listen address to stdout, `http.ListenAndServe`; wire into `rootCmd` via `init()` -- scaffold
-- [x] `go.mod / go.sum` -- run `go get github.com/go-chi/chi/v5` to add chi dependency -- new dep
+
+- `internal/config/config.go` -- add `Server struct { Port int; Host string }` with mapstructure tags; add to `Config`; update `Validate` (port 1–65535) -- new config keys for server
+- `cmd/serve.go` -- new file: parse config, build `chi.NewRouter()`, mount JSON middleware, `GET /health`, log listen address to stdout, `http.ListenAndServe`; wire into `rootCmd` via `init()` -- scaffold
+- `go.mod / go.sum` -- run `go get github.com/go-chi/chi/v5` to add chi dependency -- new dep
 
 Story 7.2 — List tasks:
-- [x] `internal/api/tasks.go` -- `Handler` struct; `ListTasks` handler: `store.Load`, apply filter via `domain` visibility functions, build response with `is_overdue`, `json.Marshal` → 200 -- GET /api/tasks
+
+- `internal/api/tasks.go` -- `Handler` struct; `ListTasks` handler: `store.Load`, apply filter via `domain` visibility functions, build response with `is_overdue`, `json.Marshal` → 200 -- GET /api/tasks
 
 Story 7.3 — Create task:
-- [x] `internal/api/tasks.go` -- `CreateTask` handler: decode body, `domain.NewTask`, `store.Save` → 201 with full task JSON; 400 on validation errors -- POST /api/tasks
+
+- `internal/api/tasks.go` -- `CreateTask` handler: decode body, `domain.NewTask`, `store.Save` → 201 with full task JSON; 400 on validation errors -- POST /api/tasks
 
 Story 7.4 — Toggle completion:
-- [x] `internal/api/tasks.go` -- `CompleteTask` / `UncompleteTask` handlers: `store.Load`, find task, `domain.Complete` / `domain.Uncomplete`, save → 200; 404 if not found -- PATCH endpoints
+
+- `internal/api/tasks.go` -- `CompleteTask` / `UncompleteTask` handlers: `store.Load`, find task, `domain.Complete` / `domain.Uncomplete`, save → 200; 404 if not found -- PATCH endpoints
 
 Story 7.5 — Delete one:
-- [x] `internal/api/tasks.go` -- `DeleteTask` handler: `store.Load`, `domain.RemoveTaskByID`, `store.Save` → 204; 404 if not found -- DELETE /{id}
+
+- `internal/api/tasks.go` -- `DeleteTask` handler: `store.Load`, `domain.RemoveTaskByID`, `store.Save` → 204; 404 if not found -- DELETE /{id}
 
 Story 7.6 — Purge all:
-- [x] `internal/api/tasks.go` -- `PurgeTasks` handler: decode confirm token, clear tasks, `store.Save` → 204; 400 if wrong/missing -- DELETE /api/tasks
+
+- `internal/api/tasks.go` -- `PurgeTasks` handler: decode confirm token, clear tasks, `store.Save` → 204; 400 if wrong/missing -- DELETE /api/tasks
 
 Story 7.7 — Static file embed:
-- [x] `web.go` (root package) -- `//go:embed all:web/dist` + `fs.Sub` → sets `cmd.WebFS` before Execute(); avoids `../` in embed path -- single-binary static serving
-- [x] `cmd/serve.go` -- `WebFS fs.FS` package var; chi `FileServer` for `/*` after `/api` routes -- static file serving
-- [x] `web/dist/index.html` -- create minimal placeholder HTML -- compile-time embed stub
-- [x] `.gitignore` -- add `web/node_modules/` and `web/dist/` entries -- keep build artifacts out of git
-- [x] `build.ps1` -- new PowerShell build script: `cd web; npm run build; cd ..; go build -o todo.exe .` -- documented two-step build
+
+- `web.go` (root package) -- `//go:embed all:web/dist` + `fs.Sub` → sets `cmd.WebFS` before Execute(); avoids `../` in embed path -- single-binary static serving
+- `cmd/serve.go` -- `WebFS fs.FS` package var; chi `FileServer` for `/`* after `/api` routes -- static file serving
+- `web/dist/index.html` -- create minimal placeholder HTML -- compile-time embed stub
+- `.gitignore` -- add `web/node_modules/` and `web/dist/` entries -- keep build artifacts out of git
+- `build.ps1` -- new PowerShell build script: `cd web; npm run build; cd ..; go build -o todo.exe .` -- documented two-step build
 
 Tests (woven throughout 7.2–7.6):
-- [x] `internal/api/tasks_test.go` -- httptest tests: all four filter values, empty-store case, create success/validation-fail, complete/uncomplete/not-found, delete/not-found, purge confirmed/wrong-token -- full handler coverage
+
+- `internal/api/tasks_test.go` -- httptest tests: all four filter values, empty-store case, create success/validation-fail, complete/uncomplete/not-found, delete/not-found, purge confirmed/wrong-token -- full handler coverage
 
 **Acceptance Criteria:**
+
 - Given a running `todo serve`, when `GET /health`, then `200 {"status":"ok"}` and listen address logged to stdout on startup.
 - Given `GET /api/tasks?filter=incomplete|completed|overdue|all`, tasks filtered via `internal/domain/visibility.go`; unknown filter → 400.
 - Given `POST /api/tasks` with valid JSON, then `201` with full task JSON including `is_overdue`; empty description or missing `complete_by` → `400`.
@@ -125,16 +136,19 @@ Times formatted via `t.CreatedAt.In(timezone.IST()).Format(time.RFC3339)`.
 
 **Filter param mapping:**
 
-| `?filter=` | Domain function |
-|---|---|
-| `incomplete` (default / empty) | `domain.IncompleteTasks` |
-| `completed` | `domain.CompletedTasks` |
-| `overdue` | `domain.OverdueTasks(tasks, time.Now())` |
-| `all` | no filter |
+
+| `?filter=`                     | Domain function                          |
+| ------------------------------ | ---------------------------------------- |
+| `incomplete` (default / empty) | `domain.IncompleteTasks`                 |
+| `completed`                    | `domain.CompletedTasks`                  |
+| `overdue`                      | `domain.OverdueTasks(tasks, time.Now())` |
+| `all`                          | no filter                                |
+
 
 ## Verification
 
 **Commands:**
+
 - `go get github.com/go-chi/chi/v5` -- expected: added to go.mod/go.sum
 - `go build -o todo.exe .` -- expected: compiles without errors (web/dist placeholder present)
 - `go test ./...` -- expected: all tests pass, no regressions
@@ -144,57 +158,48 @@ Times formatted via `t.CreatedAt.In(timezone.IST()).Format(time.RFC3339)`.
 
 **Entry point — HTTP server wiring**
 
-- Chi router wired: /health, /api/tasks group, /\* file server; embed guard first
-  [`serve.go:51`](../../cmd/serve.go#L51)
-
+- Chi router wired: /health, /api/tasks group, / file server; embed guard first
+`[serve.go:51](../../cmd/serve.go#L51)`
 - embed.FS in root package (avoids `../` restriction); sets `cmd.WebFS` via init()
-  [`web.go:1`](../../web.go#L1)
+`[web.go:1](../../web.go#L1)`
 
 **Domain — config extension**
 
 - `Server{Host,Port}` added; `ServerAddr()` with 127.0.0.1:8080 defaults; port range validation
-  [`config.go:18`](../../internal/config/config.go#L18)
+`[config.go:18](../../internal/config/config.go#L18)`
 
 **API handlers**
 
 - `Handler` + `taskResponse`; `toResponse()` formats IST RFC 3339, computes `is_overdue`
-  [`tasks.go:28`](../../internal/api/tasks.go#L28)
-
+`[tasks.go:28](../../internal/api/tasks.go#L28)`
 - `writeJSON` sets Content-Type + status; 204 endpoints call `w.WriteHeader` directly, keeping clean no-body responses
-  [`tasks.go:61`](../../internal/api/tasks.go#L61)
-
+`[tasks.go:61](../../internal/api/tasks.go#L61)`
 - `ListTasks` filter switch — delegates to domain visibility functions
-  [`tasks.go:73`](../../internal/api/tasks.go#L73)
-
+`[tasks.go:73](../../internal/api/tasks.go#L73)`
 - `CreateTask` — RFC 3339 parse, domain.NewTask, append+save → 201
-  [`tasks.go:100`](../../internal/api/tasks.go#L100)
-
+`[tasks.go:100](../../internal/api/tasks.go#L100)`
 - `CompleteTask` / `UncompleteTask` — load→find→mutate→save per-request
-  [`tasks.go:134`](../../internal/api/tasks.go#L134)
-
+`[tasks.go:134](../../internal/api/tasks.go#L134)`
 - `DeleteTask` / `PurgeTasks` — 204 No Content; purge requires `{"confirm":"purge-all"}`
-  [`tasks.go:165`](../../internal/api/tasks.go#L165)
+`[tasks.go:165](../../internal/api/tasks.go#L165)`
 
 **Tests**
 
 - Full httptest suite: all 4 filter values, is_overdue field, create success + 3 × 400, complete/uncomplete/not-found, delete/not-found, purge confirmed + wrong-token + empty-body
-  [`tasks_test.go:1`](../../internal/api/tasks_test.go#L1)
+`[tasks_test.go:1](../../internal/api/tasks_test.go#L1)`
 
 **Peripherals**
 
 - `serve` added to root.go Commands list; lock/conflict wording updated to satisfy existing tests
-  [`root.go:26`](../../cmd/root.go#L26)
-
+`[root.go:26](../../cmd/root.go#L26)`
 - Completion test helper updated to filter Cobra's directive line from stderr
-  [`completion_test.go:62`](../../cmd/completion_test.go#L62)
-
+`[completion_test.go:62](../../cmd/completion_test.go#L62)`
 - `web/dist/index.html` placeholder to satisfy `//go:embed all:web/dist` at build time
-  [`index.html:1`](../../web/dist/index.html#L1)
-
+`[index.html:1](../../web/dist/index.html#L1)`
 - `.gitignore` updated: `web/node_modules/` and `web/dist/` excluded
-  [`.gitignore:11`](../../.gitignore#L11)
-
+`[.gitignore:11](../../.gitignore#L11)`
 - Two-step PowerShell build script with `-SkipWeb` switch
-  [`build.ps1:1`](../../build.ps1#L1)
+`[build.ps1:1](../../build.ps1#L1)`
 
 ## Spec Change Log
+
