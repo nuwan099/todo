@@ -18,6 +18,24 @@ type Config struct {
 		Path string `mapstructure:"path"`
 	} `mapstructure:"storage"`
 	AutosaveIntervalSeconds int `mapstructure:"autosave_interval_seconds"`
+	Server                  struct {
+		Host string `mapstructure:"host"`
+		Port int    `mapstructure:"port"`
+	} `mapstructure:"server"`
+}
+
+// ServerAddr returns the resolved listen address for the HTTP server.
+// Falls back to 127.0.0.1:8080 if host or port are unset.
+func (c *Config) ServerAddr() string {
+	host := c.Server.Host
+	if host == "" {
+		host = "127.0.0.1"
+	}
+	port := c.Server.Port
+	if port == 0 {
+		port = 8080
+	}
+	return fmt.Sprintf("%s:%d", host, port)
 }
 
 // LoadOptions configures [Load].
@@ -86,13 +104,16 @@ func hasUnsafeDotDot(s string) bool {
 	return strings.Contains(s, `\..`) || strings.Contains(s, `/..`)
 }
 
-// Validate checks decoded values (storage.path, autosave interval).
+// Validate checks decoded values (storage.path, autosave interval, server port).
 func (c *Config) Validate() error {
 	if err := ValidateStoragePath(c.Storage.Path); err != nil {
 		return fmt.Errorf("storage.path: %w", err)
 	}
 	if c.AutosaveIntervalSeconds < 0 {
 		return errors.New("autosave_interval_seconds must not be negative")
+	}
+	if p := c.Server.Port; p != 0 && (p < 1 || p > 65535) {
+		return fmt.Errorf("server.port %d is out of range (1–65535)", p)
 	}
 	return nil
 }

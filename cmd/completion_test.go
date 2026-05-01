@@ -59,8 +59,18 @@ func shellCompleteLines(t *testing.T, args ...string) string {
 	if err := rootCmd.Execute(); err != nil {
 		t.Fatalf("Execute(%v): %v stderr=%q", args, err, errOut.String())
 	}
-	if errOut.Len() != 0 {
-		t.Errorf("shellCompleteLines(%v): unexpected stderr output: %q", args, errOut.String())
+	// Cobra v1.10+ writes "Completion ended with directive: ..." to stderr during completion
+	// calls; filter it out before asserting silence so tests aren't brittle to Cobra internals.
+	errLines := strings.Split(errOut.String(), "\n")
+	var unexpectedErr []string
+	for _, line := range errLines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed != "" && !strings.HasPrefix(trimmed, "Completion ended with directive:") {
+			unexpectedErr = append(unexpectedErr, line)
+		}
+	}
+	if len(unexpectedErr) > 0 {
+		t.Errorf("shellCompleteLines(%v): unexpected stderr output: %q", args, strings.Join(unexpectedErr, "\n"))
 	}
 	raw := out.String()
 	var b strings.Builder

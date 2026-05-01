@@ -15,6 +15,15 @@
 
 Items raised during BMAD code reviews and explicitly deferred (pre-existing, out-of-scope, or accepted risk for the current story). Pull these into a future story when they become in scope.
 
+## Deferred from: Epic 7 code review (2026-05-01)
+
+- **No HTTP server timeouts** — `http.ListenAndServe` has no `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, or `IdleTimeout`. Acceptable for single-user localhost MVP (NFR-S4). Revisit if the server is exposed outside localhost or if a future story adds concurrent-client support.
+- **Raw `err.Error()` in 500 responses** — store and OS error strings are forwarded verbatim to API clients. User is the operator on localhost; helpful for debugging. Sanitize if the server ever runs in multi-user or networked deployments.
+- **No graceful shutdown / signal handler** — `SIGINT` kills the process mid-request. Atomic saves (`write → rename`) protect data integrity for the active request; in-flight requests that have loaded but not yet saved could lose their mutation. Acceptable for MVP single-user; add `http.Server.Shutdown` when multi-user or long-running session support is needed.
+- **TOCTOU between Load and Save in HTTP handlers** — handlers use the per-request `store.Load → domain.Mutate → store.Save` pattern. The gofrs/flock lock is acquired and released per-operation, leaving a narrow window where two concurrent requests could interleave and the last-writer wins. Architectural decision for single-user localhost use per architecture.md. Revisit if concurrent-client use cases are introduced.
+- **SPA deep-link routing** — `http.FileServer` returns 404 for client-side routes (e.g. `/tasks/new`) because they are not real files. Epic 8 will implement the React router; this placeholder only needs to serve `/`. Add a fallback-to-index-html handler when Epic 8 wires up the SPA.
+- **MaxBytesReader missing on request bodies** — unbounded request bodies accepted. Localhost-only risk; add `http.MaxBytesReader(w, r.Body, maxBytes)` if body-bomb DoS becomes a concern.
+
 ## Deferred from: multi-goal split decision (2026-05-01)
 
 - **Epic 8: React Web UI** — Vite + React + TypeScript SPA in `web/` (Stories 8.1–8.6). Deferred until Epic 7 REST API is complete and stable. Prerequisite: Story 7.1 must be done before 8.1; Stories 7.2–7.6 before 8.2–8.6.

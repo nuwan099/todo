@@ -24,6 +24,7 @@ Commands:
   done        Mark a task completed
   delete      Remove a task
   completed   Show completed tasks only
+  serve       Start the HTTP REST API server (and embedded web UI)
   tui         Open the interactive full-screen task browser
   purge       Delete every task (asks for confirmation; use --force to skip)
   watch       Keep running and autosave changes in the background
@@ -36,8 +37,8 @@ Configuration:
   Override:       todo --config C:\path\to\config.toml <command>
   Run "todo config" to see the resolved file and storage paths.
 
-Only one todo process can write to the task file at a time.
-If two commands run simultaneously, the second exits immediately with an error.
+Only one todo process can hold the store lock at a time.
+If two commands run simultaneously, the second exits immediately with a lock conflict error.
 
 Results print to stdout; errors print to stderr.
 Exit code 0 means success; non-zero means something went wrong.

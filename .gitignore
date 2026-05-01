@@ -7,3 +7,7 @@
 .vscode/
 *.swp
 *~
+
+# Web frontend build artifacts (re-created by npm run build before go build)
+web/node_modules/
+web/dist/

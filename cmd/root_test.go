@@ -34,7 +34,7 @@ func resetRootCmdForTest(t *testing.T) {
 	rootCmd.SetArgs(nil)
 	resetAllHelpFlagsForTest(t,
 		rootCmd, addCmd, listCmd, doneCmd, deleteCmd, completedCmd, configCmd, watchCmd, versionCmd,
-		completionCmd, completionPowerShellCmd, purgeCmd,
+		completionCmd, completionPowerShellCmd, purgeCmd, serveCmd,
 	)
 	if f := rootCmd.PersistentFlags().Lookup("config"); f != nil {
 		_ = f.Value.Set(f.DefValue)

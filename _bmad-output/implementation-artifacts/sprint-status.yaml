@@ -40,7 +40,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: "2026-04-19T12:00:00Z"
-last_updated: "2026-05-01T11:20:00+05:30"
+last_updated: "2026-05-01T13:30:00+05:30"
 project: simple-demo-app-for-bmad
 project_key: NOKEY
 tracking_system: file-system
@@ -94,14 +94,14 @@ development_status:
   6-7-performance-verification-500-task-nfr-p1-p2: done
   epic-6-retrospective: optional
 
-  epic-7: backlog
-  7-1-todo-serve-cobra-subcommand-chi-router-scaffold: backlog
-  7-2-get-api-tasks-list-with-optional-filter: backlog
-  7-3-post-api-tasks-create-a-task: backlog
-  7-4-patch-api-tasks-id-complete-and-uncomplete: backlog
-  7-5-delete-api-tasks-id-delete-one-task: backlog
-  7-6-delete-api-tasks-purge-all-with-confirmation: backlog
-  7-7-embed-react-build-and-serve-static-files: backlog
+  epic-7: done
+  7-1-todo-serve-cobra-subcommand-chi-router-scaffold: done
+  7-2-get-api-tasks-list-with-optional-filter: done
+  7-3-post-api-tasks-create-a-task: done
+  7-4-patch-api-tasks-id-complete-and-uncomplete: done
+  7-5-delete-api-tasks-id-delete-one-task: done
+  7-6-delete-api-tasks-purge-all-with-confirmation: done
+  7-7-embed-react-build-and-serve-static-files: done
   epic-7-retrospective: optional
 
   epic-8: backlog
