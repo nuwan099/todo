@@ -1,0 +1,91 @@
+import { useState, useEffect, useCallback } from 'react';
+import { listTasks, completeTask, uncompleteTask, deleteTask } from './api/client';
+import type { Task, FilterValue } from './types';
+import FilterTabs from './components/FilterTabs';
+import TaskList from './components/TaskList';
+import AddTaskForm from './components/AddTaskForm';
+
+export default function App() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [filter, setFilter] = useState<FilterValue>('incomplete');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchTasks = useCallback(async (f: FilterValue) => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await listTasks(f);
+      setTasks(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load tasks.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchTasks(filter);
+  }, [filter, fetchTasks]);
+
+  const handleFilterChange = (f: FilterValue) => {
+    setFilter(f);
+  };
+
+  const handleToggle = async (id: string, currentlyCompleted: boolean) => {
+    setError('');
+    try {
+      if (currentlyCompleted) {
+        await uncompleteTask(id);
+      } else {
+        await completeTask(id);
+      }
+      await fetchTasks(filter);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update task.');
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setError('');
+    try {
+      await deleteTask(id);
+      await fetchTasks(filter);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete task.');
+    }
+  };
+
+  const handleCreated = () => {
+    void fetchTasks(filter);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b border-gray-200 px-6 py-4">
+        <h1 className="text-xl font-bold text-gray-800">📋 Todo</h1>
+      </header>
+
+      <main className="max-w-4xl mx-auto px-4 py-6">
+        <AddTaskForm onCreated={handleCreated} />
+
+        {error && (
+          <div role="alert" className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <FilterTabs active={filter} onChange={handleFilterChange} />
+          <TaskList
+            tasks={tasks}
+            loading={loading}
+            filter={filter}
+            onToggle={handleToggle}
+            onDelete={handleDelete}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}

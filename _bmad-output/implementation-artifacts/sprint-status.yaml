@@ -40,7 +40,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: "2026-04-19T12:00:00Z"
-last_updated: "2026-05-01T13:30:00+05:30"
+last_updated: "2026-05-01T14:30:00+05:30"
 project: simple-demo-app-for-bmad
 project_key: NOKEY
 tracking_system: file-system
@@ -104,11 +104,11 @@ development_status:
   7-7-embed-react-build-and-serve-static-files: done
   epic-7-retrospective: optional
 
-  epic-8: backlog
-  8-1-vite-react-typescript-scaffold-with-dev-proxy: backlog
-  8-2-task-list-view-fetch-display-filter-tabs: backlog
-  8-3-add-task-form-description-and-complete-by: backlog
-  8-4-toggle-task-complete-uncomplete-inline: backlog
-  8-5-delete-task-with-confirmation: backlog
-  8-6-overdue-visual-treatment-and-accessibility-pass: backlog
+  epic-8: done
+  8-1-vite-react-typescript-scaffold-with-dev-proxy: done
+  8-2-task-list-view-fetch-display-filter-tabs: done
+  8-3-add-task-form-description-and-complete-by: done
+  8-4-toggle-task-complete-uncomplete-inline: done
+  8-5-delete-task-with-confirmation: done
+  8-6-overdue-visual-treatment-and-accessibility-pass: done
   epic-8-retrospective: optional
