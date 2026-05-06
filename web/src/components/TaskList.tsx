@@ -19,7 +19,7 @@ const EMPTY_MESSAGES: Record<FilterValue, string> = {
 export default function TaskList({ tasks, loading, filter, onToggle, onDelete }: TaskListProps) {
   if (loading) {
     return (
-      <div className="text-center py-8 text-gray-400" aria-live="polite" aria-busy="true">
+      <div className="text-center py-8 text-gray-400 dark:text-gray-500" aria-live="polite" aria-busy="true">
         Loading…
       </div>
     );
@@ -27,7 +27,7 @@ export default function TaskList({ tasks, loading, filter, onToggle, onDelete }:
 
   if (tasks.length === 0) {
     return (
-      <p className="text-center py-8 text-gray-500" aria-live="polite">
+      <p className="text-center py-8 text-gray-500 dark:text-gray-400" aria-live="polite">
         {EMPTY_MESSAGES[filter]}
       </p>
     );
@@ -37,7 +37,7 @@ export default function TaskList({ tasks, loading, filter, onToggle, onDelete }:
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-xs text-gray-400 uppercase border-b border-gray-200">
+          <tr className="text-left text-xs text-gray-400 dark:text-gray-500 uppercase border-b border-gray-200 dark:border-gray-700">
             <th className="px-3 py-2">Status</th>
             <th className="px-3 py-2">ID</th>
             <th className="px-3 py-2">Description</th>

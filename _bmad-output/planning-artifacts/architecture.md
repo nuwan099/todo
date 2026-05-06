@@ -802,3 +802,30 @@ CLI flag `--port` overrides `server.port` for the session.
 5. **React build must exist before `go build`:** `web/dist` is required at compile time for `//go:embed`. The build script enforces the correct order.
 6. **`is_overdue` computed server-side:** Handlers call `domain.IsOverdue(t, time.Now())` and include the result in the response; the frontend uses it directly.
 
+---
+
+## Architecture Delta — Story 8.7: Dark Mode (2026-05-01)
+
+### Approach
+
+Tailwind CSS `darkMode: 'class'` strategy. The `dark` class is toggled on `<html>` by `App.tsx` React state — no separate theme context, provider, or library is required.
+
+### Files affected
+
+| File | Role |
+|---|---|
+| `web/tailwind.config.js` | `darkMode: 'class'` added |
+| `web/src/App.tsx` | Owns `dark` boolean state; `useEffect` syncs to `document.documentElement.classList` and `localStorage` |
+| `web/src/components/*.tsx` | `dark:` Tailwind variants added to every surface, input, and interactive element |
+
+### Theme state contract
+
+- **Default:** `true` (dark) when no `localStorage` entry exists.
+- **Persistence:** `localStorage` key `theme`, values `"dark"` or `"light"`.
+- **Activation:** `document.documentElement.classList.toggle('dark', dark)` — standard Tailwind class strategy.
+- **No prop drilling:** The `dark` class on `<html>` activates descendant `dark:*` classes automatically; child components require no theme prop.
+
+### Accessibility note
+
+All `dark:` color variants maintain the same semantic intent as their light counterparts (red for overdue, green for open, muted for done). Text labels remain the primary overdue signal in both modes, consistent with NFR-A2.
+

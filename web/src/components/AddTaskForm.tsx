@@ -53,13 +53,13 @@ export default function AddTaskForm({ onCreated }: AddTaskFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white border border-gray-200 rounded-lg p-4 mb-6"
+      className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-6"
       aria-label="Add a new task"
       noValidate
     >
-      <h2 className="text-sm font-semibold text-gray-700 mb-3">Add Task</h2>
+      <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-3">Add Task</h2>
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-red-600 mb-2">
+        <p id={errorId} role="alert" className="text-sm text-red-600 dark:text-red-400 mb-2">
           {error}
         </p>
       )}
@@ -74,7 +74,10 @@ export default function AddTaskForm({ onCreated }: AddTaskFormProps) {
             onChange={(e) => setDescription(e.target.value)}
             aria-describedby={error ? errorId : undefined}
             aria-required="true"
-            className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm
+                       bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100
+                       placeholder-gray-400 dark:placeholder-gray-500
+                       focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500"
           />
         </div>
         <div>
@@ -85,13 +88,17 @@ export default function AddTaskForm({ onCreated }: AddTaskFormProps) {
             value={completeBy}
             onChange={(e) => setCompleteBy(e.target.value)}
             aria-required="true"
-            className="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+            className="border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm
+                       bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100
+                       focus:outline-none focus:ring-2 focus:ring-blue-400 dark:focus:ring-blue-500"
           />
         </div>
         <button
           type="submit"
           disabled={submitting || !description.trim()}
-          className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600
+                     text-white text-sm rounded disabled:opacity-50 disabled:cursor-not-allowed
+                     focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         >
           {submitting ? 'Adding…' : '+ Add'}
         </button>

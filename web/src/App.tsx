@@ -11,6 +11,17 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Dark mode: default to dark; persist preference in localStorage.
+  const [dark, setDark] = useState<boolean>(() => {
+    const saved = localStorage.getItem('theme');
+    return saved !== null ? saved === 'dark' : true;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  }, [dark]);
+
   const fetchTasks = useCallback(async (f: FilterValue) => {
     setLoading(true);
     setError('');
@@ -61,21 +72,30 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
-        <h1 className="text-xl font-bold text-gray-800">📋 Todo</h1>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center">
+        <h1 className="text-xl font-bold text-gray-800 dark:text-gray-100">📋 Todo</h1>
+        <button
+          onClick={() => setDark(d => !d)}
+          aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="ml-auto text-sm px-3 py-1 rounded border border-gray-200 dark:border-gray-600
+                     text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700
+                     focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors"
+        >
+          {dark ? '☀ Light' : '🌙 Dark'}
+        </button>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-6">
         <AddTaskForm onCreated={handleCreated} />
 
         {error && (
-          <div role="alert" className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded text-sm text-red-700">
+          <div role="alert" className="mb-4 px-4 py-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded text-sm text-red-700 dark:text-red-400">
             {error}
           </div>
         )}
 
-        <div className="bg-white border border-gray-200 rounded-lg p-4">
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
           <FilterTabs active={filter} onChange={handleFilterChange} />
           <TaskList
             tasks={tasks}

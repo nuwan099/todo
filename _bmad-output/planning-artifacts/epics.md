@@ -981,3 +981,30 @@ So that **the accessibility principle from NFR-A2 ("never color alone") is honou
 **And** the UI is keyboard-navigable: filter tabs, add form fields, toggle buttons, and delete buttons are all reachable by Tab key
 **And** each interactive element has a visible focus indicator
 **And** the page is usable with browser forced-colors mode active (no information lost when color is overridden).
+
+---
+
+### Story 8.7: Dark mode — default theme with user toggle and localStorage persistence
+
+As a **solo user**,
+I want **the web UI to open in dark mode by default and remember my preference**,
+So that **the app is comfortable to use in low-light environments and respects my last choice across sessions**.
+
+**Acceptance Criteria:**
+
+**Given** the user opens the web UI for the first time (no stored preference)
+**When** the page loads
+**Then** dark mode is active — all surfaces use dark backgrounds (gray-900 page, gray-800 cards/header) and light text
+
+**Given** the header contains a theme toggle button
+**When** the user clicks it
+**Then** the UI switches between dark and light mode instantly with no page reload
+**And** the button label reflects the current mode ("☀ Light" when dark, "🌙 Dark" when light)
+
+**Given** the user has toggled the theme
+**When** the user reloads or revisits the page
+**Then** the previously chosen theme is restored from `localStorage` (`theme` key, values `"dark"` / `"light"`)
+
+**And** all interactive elements (filter tabs, form inputs, buttons) apply correctly styled dark variants
+**And** status color semantics are preserved in dark mode (OVERDUE in red, DONE in muted, OPEN in green — all as text-visible variants, not color-only)
+**And** `tailwind.config.js` sets `darkMode: 'class'`; the `dark` class is toggled on `<html>` by React state in `App.tsx`; no additional theme context or provider is required.

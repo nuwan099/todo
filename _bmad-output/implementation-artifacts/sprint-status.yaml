@@ -40,7 +40,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: "2026-04-19T12:00:00Z"
-last_updated: "2026-05-01T14:30:00+05:30"
+last_updated: "2026-05-01T19:16:00+05:30"
 project: simple-demo-app-for-bmad
 project_key: NOKEY
 tracking_system: file-system
@@ -111,4 +111,5 @@ development_status:
   8-4-toggle-task-complete-uncomplete-inline: done
   8-5-delete-task-with-confirmation: done
   8-6-overdue-visual-treatment-and-accessibility-pass: done
+  8-7-dark-mode-default-theme-with-user-toggle: done
   epic-8-retrospective: optional
